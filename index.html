@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TITAN AI - Live Trading</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body { background: #060d1f; color: #f8fafc; font-family: 'Segoe UI', sans-serif; }
+    .glass { background: rgba(15, 29, 64, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(59, 130, 246, 0.22); }
+    .nav-btn.active { background: linear-gradient(90deg, #2563eb, #1d4ed8); border-color: #60a5fa; }
+    .pin-box { width: 46px; height: 54px; text-align: center; font-size: 1.35rem; font-weight: bold; background: #ffffff; color: #0f172a; border-radius: 10px; border: 2px solid #cbd5e1; outline: none; }
+    .pin-box:focus { border-color: #2563eb; box-shadow: 0 0 10px rgba(37,99,235,0.6); }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <!-- SCREEN 1: 6 WHITE BOXES VIP GATE (NO VISIBLE PASSWORD HINTS) -->
+  <div id="gateScreen" class="glass rounded-2xl p-8 w-full max-w-md text-center shadow-2xl">
+    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-600/20 border border-blue-400 flex items-center justify-center">
+      <i class="fa-solid fa-shield-halved text-2xl text-blue-400"></i>
+    </div>
+    <h1 class="text-2xl font-bold mb-2">TITAN AI ACCESS</h1>
+    <p class="text-slate-400 text-sm mb-6">Geli furaha 6-da xaraf si aad u gasho nidaamka</p>
+
+    <div class="flex justify-center gap-2 mb-6" id="pinContainer">
+      <input type="password" maxlength="1" class="pin-box" />
+      <input type="password" maxlength="1" class="pin-box" />
+      <input type="password" maxlength="1" class="pin-box" />
+      <input type="password" maxlength="1" class="pin-box" />
+      <input type="password" maxlength="1" class="pin-box" />
+      <input type="password" maxlength="1" class="pin-box" />
+    </div>
+
+    <p id="gateError" class="text-red-400 text-sm mb-4 hidden"></p>
+    <button onclick="verifyGate()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold transition">
+      FUR NIDAAMKA
+    </button>
+  </div>
+
+  <!-- SCREEN 2: GMAIL OTP VERIFICATION + PHONE + GPS -->
+  <div id="registerScreen" class="glass rounded-2xl p-8 w-full max-w-md shadow-2xl hidden">
+    <h2 class="text-xl font-bold mb-1 text-center">Xaqiijinta Akoonka</h2>
+    <p class="text-slate-400 text-xs text-center mb-5">Code xaqiijin ah ayaa loogu dirayaa Gmail-kaaga</p>
+
+    <div class="space-y-4">
+      <div>
+        <label class="text-xs text-slate-300">Gmail-kaaga Saxda ah</label>
+        <input id="regEmail" type="email" placeholder="example@gmail.com" class="w-full mt-1 p-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white outline-none" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Lambarka Taleefanka</label>
+        <input id="regPhone" type="tel" placeholder="+25261xxxxxxx" class="w-full mt-1 p-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white outline-none" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Password</label>
+        <input id="regPass" type="password" placeholder="••••••••" class="w-full mt-1 p-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white outline-none" />
+      </div>
+
+      <button onclick="requestOtpCode()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-semibold text-sm transition">
+        <i class="fa-solid fa-paper-plane mr-1"></i> Dir Code-ka Gmail-ka (Send Code)
+      </button>
+
+      <div id="otpSection" class="hidden p-3 rounded-xl bg-blue-950/60 border border-blue-500/40 space-y-2">
+        <label class="text-xs text-blue-300 font-semibold">Geli Code-ka 6-da lambar ee Gmail-kaaga loogu diray:</label>
+        <input id="regOtp" type="text" maxlength="6" placeholder="000000" class="w-full p-2.5 text-center tracking-widest font-bold text-lg rounded-lg bg-white text-slate-900 outline-none" />
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700 flex items-center justify-between">
+        <span id="gpsText" class="text-xs text-amber-400"><i class="fa-solid fa-location-dot mr-1"></i> GPS Location waa qasab</span>
+        <button onclick="enableGPS()" class="px-3 py-1 bg-blue-600/30 border border-blue-500 rounded-lg text-xs">Shid GPS</button>
+      </div>
+
+      <p id="regMsg" class="text-xs text-center hidden"></p>
+
+      <button onclick="completeRegistration()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold transition">
+        XAQIIJI OO GAL
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: MAIN DASHBOARD -->
+  <div id="dashboardScreen" class="w-full max-w-7xl min-h-[88vh] flex flex-col md:flex-row gap-5 hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="glass rounded-2xl p-5 w-full md:w-64 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center gap-3 pb-5 mb-5 border-b border-slate-700/60">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-lg">T</div>
+          <div>
+            <h2 class="font-bold text-base leading-none">TITAN V6.1</h2>
+            <span class="text-xs text-blue-400">Autonomous AI Trader</span>
+          </div>
+        </div>
+
+        <nav class="space-y-2.5">
+          <button onclick="showTab('tabOverview', this)" class="nav-btn active w-full flex items-center gap-3 p-3 rounded-xl border border-transparent text-left text-sm font-medium transition">
+            <span class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-chart-pie text-blue-400"></i></span>
+            Account & Trades
+          </button>
+          <button onclick="showTab('tabBrain', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl border border-transparent text-left text-sm font-medium transition">
+            <span class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-brain text-purple-400"></i></span>
+            10 Models & Setup
+          </button>
+          <button onclick="showTab('tabBybit', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl border border-transparent text-left text-sm font-medium transition">
+            <span class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-plug text-amber-400"></i></span>
+            Bybit API Connect
+          </button>
+          <button onclick="showTab('tabAdmin', this)" class="nav-btn w-full flex items-center gap-3 p-3 rounded-xl border border-transparent text-left text-sm font-medium transition">
+            <span class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-user-shield text-emerald-400"></i></span>
+            Admin Panel
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+        <div class="text-xs text-slate-400 mb-1">Xaaladda AI-ga:</div>
+        <div class="flex items-center gap-2">
+          <span id="aiDot" class="w-3 h-3 rounded-full bg-red-500"></span>
+          <span id="aiStatusText" class="text-xs font-bold text-red-400">CHECKING...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="flex-1 flex flex-col gap-5">
+
+      <!-- TOP HEADER -->
+      <header class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-lg" id="topAcctName">Bybit Account</h3>
+          <p class="text-xs text-slate-400">UID: <span id="topUid" class="text-blue-400 font-mono">---</span></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-slate-400">Xaaladda Bybit:</span>
+          <span id="bybitBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400">WAITING</span>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tabOverview" class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div class="glass rounded-2xl p-5">
+            <div class="text-xs text-slate-400">Lacagta Ku Jirta (Balance)</div>
+            <div id="statBalance" class="text-2xl font-bold text-white mt-1">$0.00</div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <div class="text-xs text-slate-400">Profit & Loss (PnL)</div>
+            <div id="statPnl" class="text-2xl font-bold text-slate-300 mt-1">$0.00</div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <div class="text-xs text-slate-400">Win Ratio (%)</div>
+            <div id="statWinRatio" class="text-2xl font-bold text-emerald-400 mt-1">0.0%</div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <div class="text-xs text-slate-400">Bybit Status</div>
+            <div id="statConnStatus" class="text-2xl font-bold text-slate-400 mt-1">WAITING</div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-5">
+          <h4 class="font-bold mb-4 text-sm"><i class="fa-solid fa-clock-rotate-left text-blue-400 mr-2"></i>Trade History & Profit/Loss</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-700">
+                <tr>
+                  <th class="pb-2">Coin</th>
+                  <th class="pb-2">Nooca</th>
+                  <th class="pb-2">Entry</th>
+                  <th class="pb-2">Exit</th>
+                  <th class="pb-2">Profit / Loss</th>
+                  <th class="pb-2">Waqtiga</th>
+                </tr>
+              </thead>
+              <tbody id="tradeHistoryBody" class="divide-y divide-slate-800">
+                <tr><td colspan="6" class="py-4 text-center text-slate-500">Weli wax trade ah lama helin...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 10 AI MODELS & SETUP -->
+      <section id="tabBrain" class="space-y-5 hidden">
+        <div class="glass rounded-2xl p-5">
+          <h4 class="font-bold text-sm mb-3 text-blue-400"><i class="fa-solid fa-crosshairs mr-2"></i>Setup-ka uu Hadda Dhisayo AI-gu</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-emerald-950/30 border border-emerald-600/30">
+              <div class="text-xs font-bold text-emerald-400 mb-2">Shuruudaha La Helay:</div>
+              <ul id="setupFoundList" class="text-xs space-y-1 text-slate-200 list-disc pl-4"></ul>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-600/30">
+              <div class="text-xs font-bold text-amber-400 mb-2">Waxa U Dhiman:</div>
+              <p id="setupMissingText" class="text-xs text-slate-200">---</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-5">
+          <h4 class="font-bold text-sm mb-4"><i class="fa-solid fa-microchip text-purple-400 mr-2"></i>10-ka Model ee TITAN AI</h4>
+          <div id="modelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BYBIT API CONNECT (ONLY 2 FIELDS: API KEY & SECRET) -->
+      <section id="tabBybit" class="glass rounded-2xl p-6 hidden">
+        <div class="max-w-lg mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="font-bold text-lg">Bybit API Connection</h4>
+              <p class="text-xs text-slate-400">Geli API Key iyo API Secret oo keliya si AI-gu ula xiriiro.</p>
+            </div>
+            <span id="bybitFormStatus" class="px-4 py-1.5 rounded-xl font-bold text-sm bg-slate-800 text-slate-400">WAITING</span>
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-300">Bybit API Key</label>
+            <input id="bybitKey" type="text" placeholder="Geli API Key..." class="w-full mt-1 p-3 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-300">Bybit API Secret</label>
+            <input id="bybitSecret" type="password" placeholder="Geli API Secret..." class="w-full mt-1 p-3 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+          </div>
+
+          <p id="bybitMsg" class="text-xs text-center hidden"></p>
+
+          <button onclick="connectBybitKeys()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl transition">
+            KU XIR BYBIT & AI
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 4: ADMIN PANEL -->
+      <section id="tabAdmin" class="glass rounded-2xl p-6 hidden">
+        <div id="adminLockBox" class="max-w-sm mx-auto text-center space-y-4 py-6">
+          <i class="fa-solid fa-lock text-3xl text-blue-400"></i>
+          <h4 class="font-bold">Qaybta Maamulaha</h4>
+          <input id="adminPassInput" type="password" placeholder="Geli Furaha Maamulaha" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-white outline-none" />
+          <p id="adminErr" class="text-xs text-red-400 hidden">Furaha waa khalad!</p>
+          <button onclick="unlockAdmin()" class="w-full py-2.5 bg-blue-600 rounded-xl font-bold text-sm">FUR</button>
+        </div>
+
+        <div id="adminContentBox" class="space-y-6 hidden">
+          <div>
+            <h4 class="font-bold text-sm text-emerald-400 mb-3">1. Isticmaalayaasha Xaqiijiyay (Verified Visitors)</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="text-slate-400 border-b border-slate-700">
+                  <tr>
+                    <th class="pb-2">Gmail</th>
+                    <th class="pb-2">Lambar</th>
+                    <th class="pb-2">Nooca Taleefanka</th>
+                    <th class="pb-2">Magaalada & GPS</th>
+                    <th class="pb-2">Waqtiga</th>
+                  </tr>
+                </thead>
+                <tbody id="visitorsTableBody" class="divide-y divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-sm text-amber-400 mb-3">2. Akoonnada Bybit ee Ku Xiran</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="text-slate-400 border-b border-slate-700">
+                  <tr>
+                    <th class="pb-2">Bybit UID</th>
+                    <th class="pb-2">Balance</th>
+                    <th class="pb-2">Status</th>
+                    <th class="pb-2">Waqtiga</th>
+                  </tr>
+                </thead>
+                <tbody id="connectedBybitBody" class="divide-y divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const AI_BASE_URL = "https://titan-v-103.onrender.com";
+    let userGPS = null;
+    let userCity = "Unknown";
+
+    const pins = document.querySelectorAll(".pin-box");
+    pins.forEach((box, idx) => {
+      box.addEventListener("input", () => {
+        if (box.value && idx < pins.length - 1) pins[idx + 1].focus();
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && idx > 0) pins[idx - 1].focus();
+      });
+    });
+
+    async function verifyGate() {
+      const code = Array.from(pins).map(p => p.value).join("").trim().toUpperCase();
+      const err = document.getElementById("gateError");
+      try {
+        const res = await fetch(`${AI_BASE_URL}/api/verify-gate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("gateScreen").classList.add("hidden");
+          document.getElementById("registerScreen").classList.remove("hidden");
+        } else {
+          err.textContent = "Furaha aad gelisay waa khalad!";
+          err.classList.remove("hidden");
+        }
+      } catch (e) {
+        err.textContent = "Server-ka AI weli wuu kacayaa, sug dhowr ilbiriqsi...";
+        err.classList.remove("hidden");
+      }
+    }
+
+    function getPhoneModel() {
+      const ua = navigator.userAgent;
+      if (/iPhone/i.test(ua)) return "iPhone (iOS)";
+      if (/SM-|Samsung/i.test(ua)) return "Samsung Galaxy";
+      if (/Redmi|Xiaomi|POCO/i.test(ua)) return "Xiaomi / Redmi";
+      if (/Huawei|Honor/i.test(ua)) return "Huawei";
+      if (/Android/i.test(ua)) return "Android Phone";
+      return "Computer / Browser";
+    }
+
+    function enableGPS() {
+      const gpsText = document.getElementById("gpsText");
+      if (!navigator.geolocation) {
+        gpsText.textContent = "Browser-kaagu ma taageero GPS";
+        return;
+      }
+      gpsText.textContent = "Waa la baarayaa GPS-ka...";
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude.toFixed(5);
+        const lon = pos.coords.longitude.toFixed(5);
+        userGPS = `${lat}, ${lon}`;
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+          const d = await r.json();
+          userCity = d.address?.city || d.address?.town || d.address?.state || "La Helay";
+        } catch (e) {
+          userCity = "GPS Active";
+        }
+        gpsText.className = "text-xs text-emerald-400 font-bold";
+        gpsText.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> ${userCity} (${userGPS})`;
+      }, () => {
+        gpsText.textContent = "Fadlan oggolow (Allow) Location-ka!";
+      });
+    }
+
+    async function requestOtpCode() {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const msg = document.getElementById("regMsg");
+      msg.classList.remove("hidden");
+
+      try {
+        const res = await fetch(`${AI_BASE_URL}/api/send-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, phone })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("otpSection").classList.remove("hidden");
+          msg.className = "text-xs text-center text-emerald-400";
+          msg.textContent = data.message;
+        } else {
+          msg.className = "text-xs text-center text-red-400";
+          msg.textContent = data.error;
+        }
+      } catch (e) {
+        msg.className = "text-xs text-center text-red-400";
+        msg.textContent = "Server-ka AI lama xiriiri karo hadda.";
+      }
+    }
+
+    async function completeRegistration() {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const password = document.getElementById("regPass").value.trim();
+      const otp = document.getElementById("regOtp").value.trim();
+      const msg = document.getElementById("regMsg");
+      msg.classList.remove("hidden");
+
+      if (!userGPS) {
+        msg.className = "text-xs text-center text-red-400";
+        msg.textContent = "Waa qasab inaad shiddo GPS Location-ka!";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${AI_BASE_URL}/api/verify-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            phone,
+            password,
+            otp,
+            device: getPhoneModel(),
+            city: userCity,
+            gps: userGPS
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("registerScreen").classList.add("hidden");
+          document.getElementById("dashboardScreen").classList.remove("hidden");
+          fetchLiveStatus();
+          setInterval(fetchLiveStatus, 5000);
+        } else {
+          msg.className = "text-xs text-center text-red-400";
+          msg.textContent = data.error;
+        }
+      } catch (e) {
+        msg.className = "text-xs text-center text-red-400";
+        msg.textContent = "Khalad xiriirka ah ayaa dhacay.";
+      }
+    }
+
+    async function connectBybitKeys() {
+      const apiKey = document.getElementById("bybitKey").value.trim();
+      const apiSecret = document.getElementById("bybitSecret").value.trim();
+      const badge = document.getElementById("bybitFormStatus");
+      const topBadge = document.getElementById("bybitBadge");
+      const msg = document.getElementById("bybitMsg");
+      msg.classList.remove("hidden");
+
+      badge.textContent = "CHECKING...";
+      badge.className = "px-4 py-1.5 rounded-xl font-bold text-sm bg-blue-900 text-blue-300";
+
+      try {
+        const res = await fetch(`${AI_BASE_URL}/api/connect-bybit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ apiKey, apiSecret })
+        });
+        const data = await res.json();
+
+        if (data.ok && data.status === "ACTIVE") {
+          badge.textContent = "ACTIVE";
+          badge.className = "px-4 py-1.5 rounded-xl font-bold text-sm bg-emerald-500/20 text-emerald-400 border border-emerald-500";
+          topBadge.textContent = "ACTIVE";
+          topBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500";
+          msg.className = "text-xs text-center text-emerald-400";
+          msg.textContent = data.message;
+          fetchLiveStatus();
+        } else {
+          badge.textContent = "CANCEL";
+          badge.className = "px-4 py-1.5 rounded-xl font-bold text-sm bg-red-500/20 text-red-400 border border-red-500";
+          topBadge.textContent = "CANCEL";
+          topBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-400 border border-red-500";
+          msg.className = "text-xs text-center text-red-400";
+          msg.textContent = data.error || "CANCEL: Bybit way diiday API Key-gaaga!";
+        }
+      } catch (e) {
+        badge.textContent = "CANCEL";
+        badge.className = "px-4 py-1.5 rounded-xl font-bold text-sm bg-red-500/20 text-red-400 border border-red-500";
+        msg.className = "text-xs text-center text-red-400";
+        msg.textContent = "Server-ka AI laguma xiri karo.";
+      }
+    }
+
+    async function fetchLiveStatus() {
+      const dot = document.getElementById("aiDot");
+      const txt = document.getElementById("aiStatusText");
+      try {
+        const res = await fetch(`${AI_BASE_URL}/api/status`);
+        const data = await res.json();
+
+        dot.className = "w-3 h-3 rounded-full bg-emerald-400 animate-pulse";
+        txt.className = "text-xs font-bold text-emerald-400";
+        txt.textContent = "AI LIVE (" + data.status + ")";
+
+        const acc = data.account || {};
+        document.getElementById("topAcctName").textContent = acc.name || "Bybit Account";
+        document.getElementById("topUid").textContent = acc.uid || "---";
+        document.getElementById("statBalance").textContent = `$${Number(acc.balance || 0).toFixed(2)}`;
+
+        const pnlVal = Number(acc.total_pnl || 0);
+        const pnlEl = document.getElementById("statPnl");
+        pnlEl.textContent = `${pnlVal >= 0 ? "+" : ""}$${pnlVal.toFixed(2)}`;
+        pnlEl.className = `text-2xl font-bold mt-1 ${pnlVal >= 0 ? "text-emerald-400" : "text-red-400"}`;
+
+        document.getElementById("statWinRatio").textContent = `${Number(acc.win_ratio || 0).toFixed(1)}%`;
+
+        const connEl = document.getElementById("statConnStatus");
+        const topBadge = document.getElementById("bybitBadge");
+        if (acc.conn_status === "ACTIVE") {
+          connEl.textContent = "ACTIVE";
+          connEl.className = "text-2xl font-bold text-emerald-400 mt-1";
+          topBadge.textContent = "ACTIVE";
+          topBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500";
+        } else if (acc.conn_status === "CANCEL") {
+          connEl.textContent = "CANCEL";
+          connEl.className = "text-2xl font-bold text-red-400 mt-1";
+        }
+
+        const tbody = document.getElementById("tradeHistoryBody");
+        const trades = data.trades || [];
+        if (trades.length > 0) {
+          tbody.innerHTML = trades.map(t => {
+            const p = Number(t.pnl || 0);
+            return `
+              <tr>
+                <td class="py-2.5 font-bold text-white">${t.symbol}</td>
+                <td class="py-2.5 text-blue-400">${t.side}</td>
+                <td class="py-2.5">${t.entry}</td>
+                <td class="py-2.5">${t.exit}</td>
+                <td class="py-2.5 font-bold ${p >= 0 ? 'text-emerald-400' : 'text-red-400'}">${p >= 0 ? '+' : ''}$${p.toFixed(2)}</td>
+                <td class="py-2.5 text-slate-400">${t.time}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        const foundUl = document.getElementById("setupFoundList");
+        foundUl.innerHTML = (data.setup?.found || []).map(f => `<li>${f}</li>`).join("");
+        document.getElementById("setupMissingText").textContent = data.setup?.missing || "---";
+
+        const mGrid = document.getElementById("modelsGrid");
+        mGrid.innerHTML = (data.models || []).map(m => `
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border ${m.active ? 'border-emerald-500/40' : 'border-slate-800'} flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">${m.name}</div>
+              <div class="text-[11px] text-slate-400">${m.task}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${m.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">
+              ${m.active ? 'SHAQAYNAYA' : 'HURDA'}
+            </span>
+          </div>
+        `).join("");
+
+      } catch (e) {
+        dot.className = "w-3 h-3 rounded-full bg-red-500";
+        txt.className = "text-xs font-bold text-red-400";
+        txt.textContent = "OFFLINE (DAMAY)";
+      }
+    }
+
+    async function unlockAdmin() {
+      const pass = document.getElementById("adminPassInput").value.trim().toUpperCase();
+      const err = document.getElementById("adminErr");
+      try {
+        const res = await fetch(`${AI_BASE_URL}/api/admin-data`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pass })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("adminLockBox").classList.add("hidden");
+          document.getElementById("adminContentBox").classList.remove("hidden");
+
+          document.getElementById("visitorsTableBody").innerHTML = (data.visitors || []).map(v => `
+            <tr>
+              <td class="py-2 text-blue-300">${v.email}</td>
+              <td class="py-2">${v.phone}</td>
+              <td class="py-2 text-emerald-300">${v.device}</td>
+              <td class="py-2"><a href="https://www.google.com/maps?q=${v.gps}" target="_blank" class="underline text-blue-400">${v.city} (${v.gps})</a></td>
+              <td class="py-2 text-slate-400">${v.time}</td>
+            </tr>
+          `).join("");
+
+          document.getElementById("connectedBybitBody").innerHTML = (data.accounts || []).map(a => `
+            <tr>
+              <td class="py-2 font-bold text-white">UID: ${a.uid}</td>
+              <td class="py-2 text-emerald-400">$${Number(a.balance || 0).toFixed(2)}</td>
+              <td class="py-2 font-bold text-emerald-400">${a.status}</td>
+              <td class="py-2 text-slate-400">${a.time}</td>
+            </tr>
+          `).join("");
+        } else {
+          err.classList.remove("hidden");
+        }
+      } catch (e) {
+        err.classList.remove("hidden");
+      }
+    }
+
+    function showTab(tabId, btn) {
+      ["tabOverview", "tabBrain", "tabBybit", "tabAdmin"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(tabId).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+  </script>
+</body>
+                                                                 </html>
