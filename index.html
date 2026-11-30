@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TITAN V61 — Live AI Trading</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #060913; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, 0.18); }
+    .code-box {
+      width: 48px; height: 56px; text-align: center; font-size: 1.5rem; font-weight: 800;
+      background: #ffffff; color: #0f172a; border: 2px solid #38bdf8; border-radius: 10px;
+      text-transform: uppercase; outline: none;
+    }
+    .code-box:focus { border-color: #10b981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.6); }
+    .pulse-dot { animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP LIVE BAR -->
+  <header class="glass sticky top-0 z-50 px-4 py-3 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center font-black text-cyan-300">V61</div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-wide text-white">TITAN V61 AI ENGINE</h1>
+          <p class="text-xs text-slate-400">10-Model Institutional Crypto Trader</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div id="aiStatusBadge" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold">
+          <span id="aiStatusDot" class="w-2.5 h-2.5 rounded-full bg-yellow-400 pulse-dot"></span>
+          <span id="aiStatusText">AI-GA WAA LA HUBINAYAA...</span>
+        </div>
+        <button onclick="openAdminModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-400 border border-cyan-500/30">
+          Admin Panel
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STEP 1: 6 WHITE BOXES ACCESS GATE -->
+  <section id="stepGate" class="flex-1 flex items-center justify-center p-4">
+    <div class="glass max-w-md w-full rounded-2xl p-7 text-center shadow-2xl">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-2xl">🔐</div>
+      <h2 class="text-xl font-extrabold text-white mb-2">Gali Koodhka Oggolaanshaha</h2>
+      <p class="text-xs text-slate-400 mb-6">Fadlan gali 6-da xaraf ee koodhka sirta ah si aad ugu gudubto diiwaangelinta.</p>
+
+      <div class="flex justify-center gap-2 mb-5" id="pinBoxes">
+        <input type="text" maxlength="1" class="code-box" oninput="moveNext(this, 0)" onkeydown="moveBack(event, 0)" />
+        <input type="text" maxlength="1" class="code-box" oninput="moveNext(this, 1)" onkeydown="moveBack(event, 1)" />
+        <input type="text" maxlength="1" class="code-box" oninput="moveNext(this, 2)" onkeydown="moveBack(event, 2)" />
+        <input type="text" maxlength="1" class="code-box" oninput="moveNext(this, 3)" onkeydown="moveBack(event, 3)" />
+        <input type="text" maxlength="1" class="code-box" oninput="moveNext(this, 4)" onkeydown="moveBack(event, 4)" />
+        <input type="text" maxlength="1" class="code-box" oninput="moveNext(this, 5)" onkeydown="moveBack(event, 5)" />
+      </div>
+
+      <p id="gateError" class="text-rose-400 text-xs font-semibold mb-4 hidden"></p>
+
+      <button id="gateBtn" onclick="verifyGateCode()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-extrabold text-sm hover:opacity-95 transition">
+        XAQIIJI KOODHKA
+      </button>
+    </div>
+  </section>
+
+  <!-- STEP 2: GMAIL OTP + PHONE + GPS VERIFICATION -->
+  <section id="stepRegister" class="flex-1 hidden items-center justify-center p-4">
+    <div class="glass max-w-md w-full rounded-2xl p-7 shadow-2xl">
+      <h2 class="text-xl font-extrabold text-white mb-1">Xaqiijinta Gmail-ka & GPS-ka</h2>
+      <p class="text-xs text-slate-400 mb-5">Gmail been ah ama lambar khaldan lama aqbali karo. Koodh 6-lambar ah ayaa laguu soo dirayaa.</p>
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="text-xs text-slate-300 font-semibold">Gmail-kaaga Saxda ah</label>
+          <input id="regEmail" type="email" placeholder="magacaaga@gmail.com" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-300 font-semibold">Lambarkaaga Taleefanka (tusaale: +25261xxxxxxx)</label>
+          <input id="regPhone" type="tel" placeholder="+252612345678" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" />
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-cyan-300">GPS Location (Qasab)</p>
+            <p id="gpsStatusText" class="text-[11px] text-slate-400">Riix badhanka si aad u shiddo GPS-ka</p>
+          </div>
+          <button type="button" onclick="enableGPS()" id="gpsBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs font-bold">
+            Shid GPS
+          </button>
+        </div>
+
+        <!-- OTP BOX -->
+        <div id="otpSection" class="hidden p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 space-y-2">
+          <label class="text-xs text-emerald-300 font-bold">Gali Koodhka 6-da Lambar ee Gmail-kaaga loo diray</label>
+          <input id="regOtp" type="text" maxlength="6" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-slate-950 font-extrabold text-center text-lg tracking-widest outline-none" />
+        </div>
+
+        <p id="regMsg" class="text-xs font-semibold hidden"></p>
+
+        <button id="sendOtpBtn" onclick="requestGmailOTP()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-extrabold text-sm">
+          SOO DIR KOODHKA XAQIIJINTA (OTP)
+        </button>
+
+        <button id="verifyOtpBtn" onclick="verifyGmailOTP()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 font-extrabold text-sm hidden">
+          XAQIIJI OO GUDAHA U GAL
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: MAIN LIVE DASHBOARD -->
+  <main id="stepDashboard" class="flex-1 hidden max-w-7xl w-full mx-auto p-4 space-y-6">
+
+    <!-- TOP STATS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="glass p-4 rounded-2xl">
+        <p class="text-xs text-slate-400">Magaca Akoonka & UID</p>
+        <p id="accName" class="text-base font-extrabold text-white mt-1">Lama Xiriirin</p>
+        <p id="accUid" class="text-xs text-cyan-400 font-mono">UID: --</p>
+      </div>
+      <div class="glass p-4 rounded-2xl">
+        <p class="text-xs text-slate-400">Lacagta Ku Jirta (Balance)</p>
+        <p id="accBalance" class="text-2xl font-black text-emerald-400 mt-1">--</p>
+      </div>
+      <div class="glass p-4 rounded-2xl">
+        <p class="text-xs text-slate-400">Faa'iidada & Khasaaraha (PnL)</p>
+        <p id="accPnl" class="text-2xl font-black text-cyan-300 mt-1">--</p>
+      </div>
+      <div class="glass p-4 rounded-2xl">
+        <p class="text-xs text-slate-400">Win Ratio (%)</p>
+        <p id="accWinRatio" class="text-2xl font-black text-amber-300 mt-1">--</p>
+      </div>
+      <div class="glass p-4 rounded-2xl">
+        <p class="text-xs text-slate-400">Xaaladda Bybit API</p>
+        <div id="bybitStatusBox" class="mt-2 inline-block px-3 py-1 rounded-lg bg-slate-800 text-slate-300 font-black text-sm">
+          WAITING
+        </div>
+      </div>
+    </div>
+
+    <!-- BYBIT API CONNECTION (ONLY 2 INPUTS) + SETUP STATUS -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="glass p-5 rounded-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-white text-base">Ku Xir Akoonkaaga Bybit</h3>
+          <span id="connBadge" class="px-2.5 py-1 rounded-md text-xs font-black bg-slate-800 text-slate-400">DISCONNECTED</span>
+        </div>
+        <p class="text-xs text-slate-400">Gali 2-da fure oo kaliya. AI-ga ayaa si toos ah u soo akhrinaya Akoonkaaga, Lacagta, PnL iyo Taariikhda.</p>
+
+        <input id="bybitKey" type="text" placeholder="1. Bybit API Key" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white outline-none focus:border-cyan-400" />
+        <input id="bybitSecret" type="password" placeholder="2. Bybit API Secret" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white outline-none focus:border-cyan-400" />
+
+        <button id="connectBybitBtn" onclick="connectBybitAccount()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs">
+          KU XIR BYBIT & AI-GA
+        </button>
+        <p id="bybitMsg" class="text-xs font-bold hidden"></p>
+      </div>
+
+      <!-- REAL-TIME SETUP BUILDER -->
+      <div class="glass p-5 rounded-2xl lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30">
+          <h4 class="text-xs font-extrabold text-emerald-400 uppercase mb-2">✅ Shuruudaha La Helay (Setup Found)</h4>
+          <ul id="setupFoundList" class="text-xs text-slate-200 space-y-1.5">
+            <li>Sugaya xogta tooska ah ee AI-ga...</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-500/30">
+          <h4 class="text-xs font-extrabold text-amber-400 uppercase mb-2">⏳ Waxa U Dhiman (Missing Conditions)</h4>
+          <ul id="setupMissingList" class="text-xs text-slate-200 space-y-1.5">
+            <li>Sugaya baaritaanka 30-ka Coin...</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 AI MODELS GRID -->
+    <div class="glass p-5 rounded-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-white text-base">Maskaxda 10-ka Model ee TITAN V61 (Live)</h3>
+        <span id="lastScanTime" class="text-xs text-cyan-400 font-mono">Last Scan: --</span>
+      </div>
+      <div id="modelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </div>
+
+    <!-- TRADE HISTORY TABLE -->
+    <div class="glass p-5 rounded-2xl">
+      <h3 class="font-extrabold text-white text-base mb-3">Taariikhda Trade-yada (Real Bybit Closed PnL)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900/90 text-slate-400 uppercase">
+            <tr>
+              <th class="p-3">Waqtiga</th>
+              <th class="p-3">Coin</th>
+              <th class="p-3">Nooca</th>
+              <th class="p-3">Entry</th>
+              <th class="p-3">Exit</th>
+              <th class="p-3">PnL ($)</th>
+              <th class="p-3">Natiijada</th>
+            </tr>
+          </thead>
+          <tbody id="tradesTableBody" class="divide-y divide-slate-800">
+            <tr><td colspan="7" class="p-4 text-center text-slate-500">Weli wax Trade ah lagama soo akhrin akoonka.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="glass max-w-5xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white">Xogta Admin-ka</h3>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-sm font-bold">✕ Xir</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="adminPassInput" type="password" placeholder="Gali Furaha Admin-ka..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+        <button onclick="loadAdminData()" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs">Fur Xogta</button>
+      </div>
+
+      <div id="adminContent" class="hidden space-y-6">
+        <div>
+          <h4 class="text-xs font-extrabold text-cyan-400 uppercase mb-2">1. Xubnaha Xaqiijiyay OTP-ga</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400">
+                <tr>
+                  <th class="p-2.5">Waqtiga</th>
+                  <th class="p-2.5">Gmail</th>
+                  <th class="p-2.5">Taleefanka</th>
+                  <th class="p-2.5">Nooca Aaladda</th>
+                  <th class="p-2.5">Magaalada & GPS</th>
+                </tr>
+              </thead>
+              <tbody id="adminVisitorsBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold text-amber-400 uppercase mb-2">2. Akoonnada Bybit ee Lagu Xiray</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400">
+                <tr>
+                  <th class="p-2.5">Waqtiga</th>
+                  <th class="p-2.5">UID</th>
+                  <th class="p-2.5">Balance</th>
+                  <th class="p-2.5">API Key</th>
+                  <th class="p-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminAccountsBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AI_SERVER_URL = "https://titan-v-103.onrender.com";
+    let userGPS = null;
+    let userCity = "Unknown";
+
+    function moveNext(el, idx) {
+      el.value = el.value.toUpperCase();
+      const boxes = document.querySelectorAll("#pinBoxes .code-box");
+      if (el.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+    }
+
+    function moveBack(e, idx) {
+      const boxes = document.querySelectorAll("#pinBoxes .code-box");
+      if (e.key === "Backspace" && !boxes[idx].value && idx > 0) boxes[idx - 1].focus();
+    }
+
+    async function verifyGateCode() {
+      const boxes = document.querySelectorAll("#pinBoxes .code-box");
+      const code = Array.from(boxes).map(b => b.value.trim()).join("").toUpperCase();
+      const err = document.getElementById("gateError");
+      err.classList.add("hidden");
+
+      try {
+        const res = await fetch(`${AI_SERVER_URL}/api/verify-gate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          document.getElementById("stepGate").classList.add("hidden");
+          document.getElementById("stepRegister").classList.remove("hidden");
+          document.getElementById("stepRegister").classList.add("flex");
+        } else {
+          err.textContent = data.error || "Koodhka aad galisay waa qalad!";
+          err.classList.remove("hidden");
+        }
+      } catch (e) {
+        err.textContent = "Server-ka AI-ga weli lama gaari karo, fadlan sug dhowr ilbiriqsi.";
+        err.classList.remove("hidden");
+      }
+    }
+
+    function detectPhoneModel() {
+      const ua = navigator.userAgent;
+      if (/SM-[A-Z0-9]+/i.test(ua)) return "Samsung (" + ua.match(/SM-[A-Z0-9]+/i)[0] + ")";
+      if (/iPhone/i.test(ua)) return "Apple iPhone";
+      if (/Redmi|Mi /i.test(ua)) return "Xiaomi / Redmi";
+      if (/Pixel/i.test(ua)) return "Google Pixel";
+      if (/Huawei|HUAWEI/i.test(ua)) return "Huawei";
+      if (/Android/i.test(ua)) return "Android Phone";
+      if (/Windows/i.test(ua)) return "Windows PC";
+      if (/Macintosh/i.test(ua)) return "MacBook / Mac";
+      return navigator.platform || "Unknown Device";
+    }
+
+    function enableGPS() {
+      const txt = document.getElementById("gpsStatusText");
+      if (!navigator.geolocation) {
+        txt.textContent = "Aaladdaadu ma taageerto GPS.";
+        return;
+      }
+      txt.textContent = "Waa la raadinayaa goobtaada...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          userGPS = `${lat},${lon}`;
+          try {
+            const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const j = await r.json();
+            userCity = j.address?.city || j.address?.town || j.address?.state || "La Helay";
+          } catch (e) {
+            userCity = "GPS Active";
+          }
+          txt.textContent = `✅ GPS Waa Shidan Yahay (${userCity})`;
+          txt.className = "text-[11px] text-emerald-400 font-bold";
+        },
+        () => {
+          txt.textContent = "❌ Fadlan Oggolow (Allow) GPS Location!";
+          txt.className = "text-[11px] text-rose-400 font-bold";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function requestGmailOTP() {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const msg = document.getElementById("regMsg");
+      msg.classList.remove("hidden");
+
+      if (!email.endsWith("@gmail.com") || email.length < 11) {
+        msg.textContent = "❌ Fadlan gali Gmail sax ah (tusaale: magacaaga@gmail.com)!";
+        msg.className = "text-xs font-semibold text-rose-400";
+        return;
+      }
+      if (!userGPS) {
+        msg.textContent = "❌ Waa inaad marka hore taabataa 'Shid GPS' oo aad ogolaataa Location-ka!";
+        msg.className = "text-xs font-semibold text-rose-400";
+        return;
+      }
+
+      msg.textContent = "⏳ Koodhka xaqiijinta ayaa loo dirayaa Gmail-kaaga...";
+      msg.className = "text-xs font-semibold text-cyan-300";
+
+      try {
+        const res = await fetch(`${AI_SERVER_URL}/api/send-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, phone })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          msg.textContent = "❌ " + (data.error || "Gmail ama Lambarka waa qalad!");
+          msg.className = "text-xs font-semibold text-rose-400";
+          return;
+        }
+        document.getElementById("otpSection").classList.remove("hidden");
+        document.getElementById("sendOtpBtn").classList.add("hidden");
+        document.getElementById("verifyOtpBtn").classList.remove("hidden");
+        msg.textContent = "✅ " + data.message;
+        msg.className = "text-xs font-semibold text-emerald-400";
+      } catch (e) {
+        msg.textContent = "❌ Server-ka AI-ga lama xiriiri karo hadda.";
+        msg.className = "text-xs font-semibold text-rose-400";
+      }
+    }
+
+    async function verifyGmailOTP() {
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const otp = document.getElementById("regOtp").value.trim();
+      const msg = document.getElementById("regMsg");
+
+      try {
+        const res = await fetch(`${AI_SERVER_URL}/api/verify-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            phone,
+            otp,
+            device: detectPhoneModel(),
+            city: userCity,
+            gps: userGPS
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          msg.textContent = "❌ " + (data.error || "Koodhka OTP waa qalad!");
+          msg.className = "text-xs font-semibold text-rose-400";
+          return;
+        }
+        document.getElementById("stepRegister").classList.add("hidden");
+        document.getElementById("stepDashboard").classList.remove("hidden");
+        fetchLiveStatus();
+      } catch (e) {
+        msg.textContent = "❌ Qalad ayaa dhacay, mar kale isku day.";
+        msg.className = "text-xs font-semibold text-rose-400";
+      }
+    }
+
+    async function connectBybitAccount() {
+      const apiKey = document.getElementById("bybitKey").value.trim();
+      const apiSecret = document.getElementById("bybitSecret").value.trim();
+      const msg = document.getElementById("bybitMsg");
+      const badge = document.getElementById("connBadge");
+      const topBox = document.getElementById("bybitStatusBox");
+
+      msg.classList.remove("hidden");
+      msg.textContent = "⏳ Bybit V5 API waa la hubinayaa...";
+      msg.className = "text-xs font-bold text-cyan-300";
+
+      try {
+        const res = await fetch(`${AI_SERVER_URL}/api/connect-bybit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ apiKey, apiSecret })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.ok && data.status === "ACTIVE") {
+          badge.textContent = "ACTIVE";
+          badge.className = "px-2.5 py-1 rounded-md text-xs font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+          topBox.textContent = "ACTIVE";
+          topBox.className = "mt-2 inline-block px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-black text-sm border border-emerald-500/40";
+          msg.textContent = "✅ ACTIVE: Akoonkaaga Bybit si guul leh ayaa loogu xiray AI-ga!";
+          msg.className = "text-xs font-bold text-emerald-400";
+          fetchLiveStatus();
+        } else {
+          badge.textContent = "CANCEL";
+          badge.className = "px-2.5 py-1 rounded-md text-xs font-black bg-rose-500/20 text-rose-400 border border-rose-500/40";
+          topBox.textContent = "CANCEL";
+          topBox.className = "mt-2 inline-block px-3 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-black text-sm border border-rose-500/40";
+          msg.textContent = "❌ CANCEL: " + (data.error || "Bybit API Key ama Secret waa qalad!");
+          msg.className = "text-xs font-bold text-rose-400";
+        }
+      } catch (e) {
+        badge.textContent = "CANCEL";
+        msg.textContent = "❌ CANCEL: Server-ka lama xiriiri karo.";
+        msg.className = "text-xs font-bold text-rose-400";
+      }
+    }
+
+    async function fetchLiveStatus() {
+      const dot = document.getElementById("aiStatusDot");
+      const txt = document.getElementById("aiStatusText");
+
+      try {
+        const res = await fetch(`${AI_SERVER_URL}/api/status`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Offline");
+        const data = await res.json();
+
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot";
+        txt.textContent = "AI SERVER: LIVE & ONLINE";
+        txt.className = "text-emerald-400";
+
+        const scanTime = data.last_scan || data.last_scan_time || "--";
+        document.getElementById("lastScanTime").textContent = `Last Scan: ${scanTime} (#${data.scan_count || 0})`;
+
+        const acc = data.account || {};
+        document.getElementById("accName").textContent = acc.name || "Lama Xiriirin";
+        document.getElementById("accUid").textContent = `UID: ${acc.uid || "--"}`;
+        document.getElementById("accBalance").textContent = acc.balance !== null && acc.balance !== undefined ? `$${Number(acc.balance).toLocaleString()}` : "--";
+
+        if (acc.total_pnl !== null && acc.total_pnl !== undefined) {
+          const pnl = Number(acc.total_pnl);
+          const pnlEl = document.getElementById("accPnl");
+          pnlEl.textContent = `${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}`;
+          pnlEl.className = `text-2xl font-black mt-1 ${pnl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+        }
+
+        document.getElementById("accWinRatio").textContent = acc.win_ratio !== null && acc.win_ratio !== undefined ? `${acc.win_ratio}%` : "--";
+
+        if (acc.conn_status === "ACTIVE") {
+          const topBox = document.getElementById("bybitStatusBox");
+          topBox.textContent = "ACTIVE";
+          topBox.className = "mt-2 inline-block px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-black text-sm border border-emerald-500/40";
+        }
+
+        const foundEl = document.getElementById("setupFoundList");
+        const missEl = document.getElementById("setupMissingList");
+        foundEl.innerHTML = (data.setup?.found || []).map(i => `<li>• ${i}</li>`).join("") || "<li>Weli wax shuruud ah lama helin</li>";
+        missEl.innerHTML = (data.setup?.missing || []).map(i => `<li>• ${i}</li>`).join("") || "<li>Wax dhiman ma jiraan</li>";
+
+        const modelsGrid = document.getElementById("modelsGrid");
+        modelsGrid.innerHTML = (data.models || []).map(m => `
+          <div class="p-3.5 rounded-xl border ${m.active ? 'bg-slate-900/90 border-emerald-500/30' : 'bg-slate-950/60 border-slate-800 opacity-60'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold text-white">${m.name}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${m.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                ${m.active ? 'ACTIVE' : 'SLEEPING'}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400">${m.role || ''}</p>
+            <p class="text-[11px] text-cyan-300 font-mono mt-1">${m.detail || m.note || ''}</p>
+          </div>
+        `).join("");
+
+        const tbody = document.getElementById("tradesTableBody");
+        if (data.trades && data.trades.length > 0) {
+          tbody.innerHTML = data.trades.map(t => {
+            const coin = t.coin || t.symbol || "--";
+            const resStatus = t.result || t.status || "WIN";
+            const pnlVal = typeof t.pnl === "number" ? `${t.pnl >= 0 ? '+' : ''}$${t.pnl}` : t.pnl;
+            return `
+              <tr>
+                <td class="p-3 font-mono">${t.time}</td>
+                <td class="p-3 font-bold text-white">${coin}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.side === 'LONG' || t.side === 'Buy' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${t.side}</span></td>
+                <td class="p-3 font-mono">${t.entry}</td>
+                <td class="p-3 font-mono">${t.exit}</td>
+                <td class="p-3 font-bold ${resStatus === 'WIN' ? 'text-emerald-400' : 'text-rose-400'}">${pnlVal}</td>
+                <td class="p-3 font-black ${resStatus === 'WIN' ? 'text-emerald-400' : 'text-rose-400'}">${resStatus}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      } catch (e) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+        txt.textContent = "AI SERVER: OFFLINE (DAMAY)";
+        txt.className = "text-rose-400";
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.remove("hidden");
+      document.getElementById("adminModal").classList.add("flex");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    async function loadAdminData() {
+      const password = document.getElementById("adminPassInput").value.trim();
+      try {
+        const res = await fetch(`${AI_SERVER_URL}/api/admin-data`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          alert(data.error || "Furaha Admin-ka waa qalad!");
+          return;
+        }
+        document.getElementById("adminContent").classList.remove("hidden");
+        document.getElementById("adminVisitorsBody").innerHTML = (data.visitors || []).map(v => `
+          <tr>
+            <td class="p-2.5 font-mono">${v.time}</td>
+            <td class="p-2.5 text-cyan-300 font-bold">${v.email}</td>
+            <td class="p-2.5">${v.phone}</td>
+            <td class="p-2.5">${v.device}</td>
+            <td class="p-2.5"><a href="https://www.google.com/maps?q=${v.gps}" target="_blank" class="text-emerald-400 underline">${v.city} (${v.gps})</a></td>
+          </tr>
+        `).join("") || "<tr><td colspan='5' class='p-3 text-center text-slate-500'>Weli cidna ma soo galin</td></tr>";
+
+        document.getElementById("adminAccountsBody").innerHTML = (data.accounts || []).map(a => `
+          <tr>
+            <td class="p-2.5 font-mono">${a.time}</td>
+            <td class="p-2.5 font-bold">${a.uid || a.accountName || '--'}</td>
+            <td class="p-2.5 text-emerald-400 font-bold">$${a.balance}</td>
+            <td class="p-2.5 font-mono">${a.apiKeyMasked}</td>
+            <td class="p-2.5 text-emerald-400 font-black">${a.status}</td>
+          </tr>
+        `).join("") || "<tr><td colspan='5' class='p-3 text-center text-slate-500'>Weli akoon lama xirin</td></tr>";
+      } catch (e) {
+        alert("Server-ka lama xiriiri karo.");
+      }
+    }
+
+    fetchLiveStatus();
+    setInterval(fetchLiveStatus, 10000);
+  </script>
+</body>
+                                                                                            </html>
